@@ -1,0 +1,5 @@
+{
+  "commands": [
+    "if [ -f go.mod ]; then go vet ./... && go test ./...; else echo 'Belum ada go.mod di akar repo: belum ada kode backend yang diuji'; fi"
+  ]
+}
