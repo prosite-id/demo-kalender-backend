@@ -23,5 +23,6 @@ chmod -R 777 "$GO_CACHE_DIR" 2>/dev/null || true
 
 # Run tests
 cd "$WORKDIR"
+go mod download
 go vet ./...
 go test ./...
