@@ -3,11 +3,16 @@ package main
 import (
 	"fmt"
 	"log"
+	"net/http"
+	"os"
 	"time"
 )
 
 func main() {
-	fmt.Println("Demo Kalender Backend - Reminder Storage Service")
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 
 	store, err := NewSQLiteStore("reminders.db")
 	if err != nil {
@@ -17,27 +22,27 @@ func main() {
 
 	service := NewReminderService(store)
 
-	reminder := &Reminder{
-		Date:  time.Date(2027, 3, 3, 0, 0, 0, 0, time.UTC),
-		Time:  "08:00",
-		Title: "Rapat tim pemasaran",
-		Notes: "Bahas rencana promo paket wisata Bali bulan April di ruang rapat lantai 2.",
-		Color: "blue",
+	http.HandleFunc("/healthz", healthzHandler)
+	http.HandleFunc("/api/reminders", remindersHandler(service))
+	http.Handle("/", http.FileServer(http.Dir("./prototipe")))
+
+	addr := fmt.Sprintf(":%s", port)
+	log.Printf("Server started on http://localhost%s", addr)
+	if err := http.ListenAndServe(addr, nil); err != nil {
+		log.Fatalf("Server error: %v", err)
 	}
+}
 
-	err = service.AddReminder(reminder)
-	if err != nil {
-		log.Fatalf("Failed to add reminder: %v", err)
+func healthzHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	fmt.Fprintf(w, `{"status":"ok"}`)
+}
+
+func remindersHandler(service *ReminderService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprintf(w, `{"message":"reminders endpoint"}`)
 	}
-
-	fmt.Printf("Reminder added with ID: %d\n", reminder.ID)
-
-	stats, err := service.GetMonthlyStats(2027, time.March)
-	if err != nil {
-		log.Fatalf("Failed to get stats: %v", err)
-	}
-
-	fmt.Printf("March 2027 Statistics:\n")
-	fmt.Printf("  Total Reminders: %d\n", stats.TotalReminders)
-	fmt.Printf("  Days with Reminders: %d\n", stats.DaysWithReminders)
 }
