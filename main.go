@@ -24,14 +24,23 @@ func main() {
 		}
 	})
 
+	http.HandleFunc("/healthz", healthzHandler)
+	http.Handle("/", http.FileServer(http.Dir("./prototipe")))
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
 	addr := fmt.Sprintf(":%s", port)
-	log.Printf("Server starting on %s", addr)
+	log.Printf("Server started on http://localhost%s", addr)
 	if err := http.ListenAndServe(addr, nil); err != nil {
-		log.Fatalf("Server failed: %v", err)
+		log.Fatalf("Server error: %v", err)
 	}
+}
+
+func healthzHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	fmt.Fprintf(w, `{"status":"ok"}`)
 }
