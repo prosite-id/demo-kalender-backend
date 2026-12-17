@@ -94,7 +94,7 @@ func (s *SQLiteStore) GetByID(id int) (*Reminder, error) {
 	var dateStr string
 
 	err := s.db.QueryRow(
-		`SELECT id, date, time, title, notes, color, created_at, updated_at
+		`SELECT id, strftime('%Y-%m-%d', date), time, title, notes, color, created_at, updated_at
 		 FROM reminders WHERE id = ?`,
 		id,
 	).Scan(
@@ -130,7 +130,7 @@ func (s *SQLiteStore) GetByDate(date time.Time) ([]*Reminder, error) {
 
 	dateStr := date.Format("2006-01-02")
 	rows, err := s.db.Query(
-		`SELECT id, date, time, title, notes, color, created_at, updated_at
+		`SELECT id, strftime('%Y-%m-%d', date), time, title, notes, color, created_at, updated_at
 		 FROM reminders WHERE date = ? ORDER BY time ASC`,
 		dateStr,
 	)
@@ -178,7 +178,7 @@ func (s *SQLiteStore) GetByMonth(year int, month time.Month) ([]*Reminder, error
 	endDate := startDate.AddDate(0, 1, -1)
 
 	rows, err := s.db.Query(
-		`SELECT id, date, time, title, notes, color, created_at, updated_at
+		`SELECT id, strftime('%Y-%m-%d', date), time, title, notes, color, created_at, updated_at
 		 FROM reminders WHERE date >= ? AND date <= ? ORDER BY date ASC, time ASC`,
 		startDate.Format("2006-01-02"),
 		endDate.Format("2006-01-02"),
@@ -279,7 +279,7 @@ func (s *SQLiteStore) GetAll() ([]*Reminder, error) {
 	defer s.mu.RUnlock()
 
 	rows, err := s.db.Query(
-		`SELECT id, date, time, title, notes, color, created_at, updated_at
+		`SELECT id, strftime('%Y-%m-%d', date), time, title, notes, color, created_at, updated_at
 		 FROM reminders ORDER BY date ASC, time ASC`,
 	)
 	if err != nil {
