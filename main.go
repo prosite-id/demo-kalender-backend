@@ -27,6 +27,16 @@ func main() {
 	http.HandleFunc("/healthz", healthzHandler)
 	http.Handle("/", http.FileServer(http.Dir("./prototipe")))
 
+	// Initialize database (from T-169)
+	dbStore, err := NewSQLiteStore("reminders.db")
+	if err != nil {
+		log.Fatalf("Failed to initialize database: %v", err)
+	}
+	defer dbStore.Close()
+
+	service := NewReminderService(dbStore)
+	http.HandleFunc("/api/reminders", remindersHandler(service))
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -43,4 +53,12 @@ func healthzHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	fmt.Fprintf(w, `{"status":"ok"}`)
+}
+
+func remindersHandler(service *ReminderService) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		fmt.Fprintf(w, `{"message":"reminders endpoint"}`)
+	}
 }
