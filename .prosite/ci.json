@@ -1,5 +1,5 @@
 {
   "commands": [
-    "bash -c 'if [ -f go.mod ]; then mkdir -p .go/pkg/mod .go/cache && export GOMODCACHE=\"$(pwd)/.go/pkg/mod\" GOCACHE=\"$(pwd)/.go/cache\" HOME=\"$(pwd)/.go/home\" && go vet ./... && go test ./...; else echo \"Belum ada go.mod di akar repo: belum ada kode backend yang diuji\"; fi'"
+    "bash -c 'if [ -f go.mod ]; then WORKDIR=\"$(pwd)\" && mkdir -p \"$WORKDIR/.go/pkg/mod\" \"$WORKDIR/.go/cache\" \"$WORKDIR/.go/home\" && export GOMODCACHE=\"$WORKDIR/.go/pkg/mod\" GOCACHE=\"$WORKDIR/.go/cache\" HOME=\"$WORKDIR/.go/home\" GOPATH=\"$WORKDIR/.go\" && chmod -R 777 \"$WORKDIR/.go\" 2>/dev/null; go vet ./... && go test ./...; else echo \"Belum ada go.mod di akar repo: belum ada kode backend yang diuji\"; fi'"
   ]
 }
