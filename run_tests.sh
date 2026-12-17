@@ -7,7 +7,8 @@ if [ ! -f go.mod ]; then
 fi
 
 # Setup Go cache directories within repo
-WORKDIR="$(cd "$(dirname "$0")" && pwd)"
+# Use pwd directly since script should be run from repo root
+WORKDIR="${PWD}"
 GO_CACHE_DIR="$WORKDIR/.go-cache"
 mkdir -p "$GO_CACHE_DIR/pkg/mod" "$GO_CACHE_DIR/cache" "$GO_CACHE_DIR/home"
 
