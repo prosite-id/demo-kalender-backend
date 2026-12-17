@@ -195,7 +195,7 @@ func TestGetMonthlyStats(t *testing.T) {
 	}
 }
 
-func TestUpdateReminder(t *testing.T) {
+func TestServiceUpdateReminder(t *testing.T) {
 	service := setupTestService(t)
 
 	reminder := &Reminder{
