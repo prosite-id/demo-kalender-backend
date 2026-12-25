@@ -61,6 +61,11 @@ func (s *ReminderService) RemoveReminder(id int) error {
 	return s.store.Delete(id)
 }
 
+// ListReminders returns every reminder, in order of date and time.
+func (s *ReminderService) ListReminders() ([]*Reminder, error) {
+	return s.store.GetAll()
+}
+
 func (s *ReminderService) GetRemindersByDate(date time.Time) ([]*Reminder, error) {
 	reminders, err := s.store.GetByDate(date)
 	if err != nil {

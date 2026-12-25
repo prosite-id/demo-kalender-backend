@@ -280,7 +280,7 @@ func (s *SQLiteStore) GetAll() ([]*Reminder, error) {
 
 	rows, err := s.db.Query(
 		`SELECT id, strftime('%Y-%m-%d', date), time, title, notes, color, created_at, updated_at
-		 FROM reminders ORDER BY date ASC, time ASC`,
+		 FROM reminders ORDER BY date ASC, time ASC, id ASC`,
 	)
 	if err != nil {
 		return nil, err
